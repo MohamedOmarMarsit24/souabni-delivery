@@ -723,6 +723,15 @@ $("#sendOrder").addEventListener("click", () => {
   const ferme = restosDuPanier().find((r) => !etatResto(r).ouvert);
   if (ferme) { showClosedModal(ferme); return; }
   if (!$("#orderForm").reportValidity()) return;
+  // Adresse : il faut l'écrire OU choisir le lieu sur la carte (au moins un des deux)
+  const adr = $('textarea[name="adresse"]');
+  if (!position && !adr.value.trim()) {
+    adr.setCustomValidity("Écrivez l'adresse ou choisissez le lieu sur la carte.");
+    adr.reportValidity();
+    adr.addEventListener("input", () => adr.setCustomValidity(""), { once: true });
+    $("#locBox").classList.add("error");
+    return;
+  }
   if (!aDesBoissons() && !itemSpecial()) { openDrinkModal(); return; }
   envoyer();
 });
@@ -819,7 +828,7 @@ Livraison : ${txtLivraison}
 ${d.pour === "autre"
   ? `🎁 *Commande pour une autre personne*\n👤 Destinataire : ${d.destNom}\n📞 Tél. destinataire : ${d.destTel}\n\n🙋 Commandé par : ${d.nom} (${d.tel})`
   : `👤 ${d.nom}\n📞 ${d.tel}`}
-🏠 ${d.adresse}${position ? `\n📍 Lieu sur la carte : https://maps.google.com/?q=${position.lat},${position.lng}` : "\n📍 Lieu sur la carte : non choisi"}${d.note.trim() ? "\n\n📝 *Remarque :* " + d.note.trim() : ""}`;
+${d.adresse.trim() ? "🏠 " + d.adresse.trim() : "🏠 Adresse : voir le lieu sur la carte"}${position ? `\n📍 Lieu sur la carte : https://maps.google.com/?q=${position.lat},${position.lng}` : "\n📍 Lieu sur la carte : non choisi"}${d.note.trim() ? "\n\n📝 *Remarque :* " + d.note.trim() : ""}`;
 
   window.open(`https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
 }
