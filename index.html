@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f5e2e">
+  <title>Souabni Delivery — Livraison à domicile</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== EN-TÊTE ===== -->5
+  <header class="topbar">
+    <a href="#" class="logo">
+      <img src="logo.png" alt="Souabni Delivery" class="logo-img">
+      <span class="logo-text">Souabni<b>Delivery</b></span>
+    </a>
+    <button class="cart-btn" id="openCart" aria-label="Voir le panier">
+      🛒 <span>Panier</span>
+      <span class="badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <!-- ===== BANNIÈRE ===== -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-tag">🛵 Livraison rapide à domicile</p>
+      <h1>Vos restaurants préférés,<br><span>livrés chez vous.</span></h1>
+      <p class="hero-sub">Choisissez votre restaurant, composez votre commande et recevez-la chaude à domicile.</p>
+      <div class="hero-actions">
+        <a href="#restos" class="btn btn-primary">Choisir un restaurant</a>
+        <a href="#" class="btn btn-ghost" id="callBtn">📞 <span id="phoneText"></span></a>
+      </div>
+      <p class="hero-hours" id="hoursText"></p>
+    </div>
+    <div class="hero-visual">
+      <img src="logo.png" alt="Logo Souabni Delivery" class="hero-logo">
+    </div>
+  </section>
+
+  <!-- ===== COMMENT ÇA MARCHE ===== -->
+  <section class="steps">
+    <div class="step"><span>1</span><div><b>Choisissez</b><p>Un restaurant puis vos plats</p></div></div>
+    <div class="step"><span>2</span><div><b>Commandez</b><p>Envoyez votre commande par WhatsApp</p></div></div>
+    <div class="step"><span>3</span><div><b>Régalez-vous</b><p>On vous livre chaud à domicile</p></div></div>
+  </section>
+
+  <!-- ===== CHOIX DU RESTAURANT ===== -->
+  <section class="restos-wrap" id="restos">
+    <div class="block-head">
+      <h2>Choisissez votre restaurant</h2>
+      <span class="ar">اختر المطعم</span>
+    </div>
+    <div class="cats" id="catList"></div>
+    <div class="restos" id="restoList"></div>
+  </section>
+
+  <!-- ===== MENU ===== -->
+  <main id="menu" hidden>
+    <div class="resto-banner" id="restoBanner"></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="search-wrap">
+      <input type="search" id="search" placeholder="🔍 Rechercher un plat (ex : escalope, thon…)">
+    </div>
+    <div id="sections"></div>
+  </main>
+
+  <!-- ===== LIVRAISON SPÉCIALE ===== -->
+  <section class="special-wrap" id="specialSection" hidden>
+    <div class="special-head">
+      <span class="resto-icon">📦</span>
+      <div>
+        <h2>Livraison spéciale</h2>
+        <p>Supermarché, fleuriste, pharmacie, colis… Dites-nous quoi récupérer et où : on vous l'apporte !</p>
+      </div>
+    </div>
+
+    <form class="special-form" id="specialForm" onsubmit="return false">
+      <div class="s-modes" id="sModes">
+        <button type="button" class="s-mode active" data-mode="achat">
+          <span>🛍️</span><b>Acheter / récupérer</b><small>On va au magasin pour vous</small>
+        </button>
+        <button type="button" class="s-mode" data-mode="envoi">
+          <span>📤</span><b>Envoyer quelque chose</b><small>On vient chercher et on livre</small>
+        </button>
+      </div>
+
+      <div class="s-step">
+        <b><span class="s-num">1</span> <span id="sT1">Type de course</span></b>
+        <div class="s-types" id="sTypes"></div>
+      </div>
+
+      <div class="s-step">
+        <b><span class="s-num">2</span> <span id="sT2">Que voulez-vous ?</span></b>
+        <textarea id="sQuoi" rows="4" required placeholder="Ex :&#10;- 2 L de lait Délice&#10;- 1 kg de tomates&#10;- 1 pain de mie&#10;ou : un bouquet de roses rouges (≈ 30 DT)"></textarea>
+      </div>
+
+      <div class="s-step">
+        <b><span class="s-num">3</span> <span id="sT3">Où le récupérer ?</span></b>
+        <input id="sLieuNom" required placeholder="Nom du magasin / de la personne (ex : Monoprix Midoun)">
+        <input id="sLieuAdr" placeholder="Adresse ou repère (optionnel)">
+        <input id="sLieuTel" type="tel" placeholder="Téléphone sur place (optionnel)">
+        <button type="button" class="btn btn-loc" id="pickGps" hidden>📍 Venir me chercher ici (ma position)</button>
+        <div class="loc-search">
+          <input type="search" id="pickQuery" placeholder="🔎 Chercher le lieu sur la carte…">
+          <button type="button" id="pickSearchBtn">OK</button>
+        </div>
+        <ul class="loc-results" id="pickResults" hidden></ul>
+        <div class="loc-map" id="pickMap"></div>
+        <small class="loc-tip" id="pickTip">👆 Touchez la carte pour placer le lieu de récupération (recommandé, pour calculer le prix).</small>
+      </div>
+
+      <div class="s-step" id="sStepBudget">
+        <b><span class="s-num">4</span> Budget des articles <small>(optionnel)</small></b>
+        <input id="sBudget" type="number" min="0" step="1" inputmode="numeric" placeholder="Montant maximum en DT (ex : 50)">
+        <p class="s-note">💡 Le livreur achète pour vous : vous payez <b>le montant du ticket + la livraison</b> à la réception.</p>
+      </div>
+
+      <div class="s-step" id="sStepPaie" hidden>
+        <b><span class="s-num">4</span> Qui paie la livraison ?</b>
+        <div class="pour-choix">
+          <label><input type="radio" name="sPaie" value="expediteur" checked> 🙋 Moi, à l'enlèvement</label>
+          <label><input type="radio" name="sPaie" value="destinataire"> 🎁 Le destinataire, à la réception</label>
+        </div>
+        <p class="s-note">💡 Le livreur vient récupérer l'objet puis le livre à l'adresse que vous indiquerez à l'étape suivante. Vous payez <b>uniquement la livraison</b>.</p>
+      </div>
+
+      <button type="button" class="btn btn-primary s-submit" id="sAdd">📦 Continuer : adresse de livraison →</button>
+    </form>
+  </section>
+
+  <!-- ===== PIED DE PAGE ===== -->
+  <footer class="footer">
+    <img src="logo.png" alt="Souabni Delivery" class="footer-logo">
+    <p id="footerInfo"></p>
+    <p class="copy">© <span id="year"></span> Souabni Delivery — Tous droits réservés</p>
+  </footer>
+
+  <!-- ===== BARRE PANIER MOBILE ===== -->
+  <button class="cart-bar" id="cartBar" hidden>
+    <span><b id="barCount">0</b> article(s)</span>
+    <span>Voir le panier · <b id="barTotal">0.000 DT</b></span>
+  </button>
+
+  <!-- ===== PANIER ===== -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2>Mon panier</h2>
+        <small class="drawer-resto" id="drawerResto"></small>
+      </div>
+      <button class="icon-btn" id="closeCart" aria-label="Fermer">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="cartItems"></div>
+      <p class="empty" id="emptyMsg">Votre panier est vide 🍽️<br><small>Choisissez un restaurant et ajoutez des plats.</small></p>
+
+      <form id="orderForm" class="order-form" hidden>
+        <h3>Informations de livraison</h3>
+        <label>Votre nom<input name="nom" required placeholder="Votre nom"></label>
+        <label>Votre téléphone<input name="tel" type="tel" required placeholder="Ex : 22 123 456"></label>
+
+        <div class="pour">
+          <span>La commande est pour :</span>
+          <div class="pour-choix">
+            <label><input type="radio" name="pour" value="moi" checked> 🙋 Moi</label>
+            <label><input type="radio" name="pour" value="autre"> 🎁 Une autre personne</label>
+          </div>
+        </div>
+        <div class="autre-box" id="autreBox" hidden>
+          <label>Nom de la personne<input name="destNom" placeholder="Ex : Ahmed Ben Ali"></label>
+          <label>Téléphone de la personne<input name="destTel" type="tel" placeholder="Le livreur l'appellera en arrivant"></label>
+        </div>
+
+        <label><span id="adresseLabel">Adresse de livraison</span><textarea name="adresse" rows="2" required placeholder="Rue, quartier, repère…"></textarea></label>
+
+        <div class="loc-box" id="locBox">
+          <div class="loc-head">
+            <b>📍 Lieu de livraison</b>
+            <span class="loc-status" id="locStatus">Non choisi</span>
+          </div>
+          <p class="loc-help" id="locHelp">Utilisez votre position, cherchez une adresse, ou touchez la carte pour placer le point.</p>
+
+          <div class="loc-actions">
+            <button type="button" class="btn btn-loc" id="locBtn">📍 Ma position actuelle</button>
+          </div>
+          <div class="loc-search">
+            <input type="search" id="locQuery" placeholder="🔎 Chercher une adresse, un quartier…">
+            <button type="button" id="locSearchBtn">OK</button>
+          </div>
+          <ul class="loc-results" id="locResults" hidden></ul>
+
+          <div class="loc-map" id="locMap"></div>
+          <small class="loc-tip">👆 Touchez la carte ou déplacez le marqueur pour ajuster le point exact.</small>
+        </div>
+
+        <label>Remarque <small>(optionnel)</small>
+          <textarea name="note" rows="3" placeholder="Ex : sans harissa, bien cuit, sonner au 2ème étage, appeler en arrivant…"></textarea>
+        </label>
+      </form>
+    </div>
+
+    <div class="drawer-foot" id="drawerFoot" hidden>
+      <div class="row"><span>Sous-total</span><span id="subTotal"></span></div>
+      <div class="row"><span>Livraison <small class="delivery-info" id="deliveryInfo"></small></span><span id="delivery"></span></div>
+      <div class="row total"><span>Total</span><span id="total"></span></div>
+      <button class="btn btn-whatsapp" id="sendOrder">Commander via WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- ===== SUGGESTION DE BOISSONS ===== -->
+  <div class="modal" id="drinkModal" hidden>
+    <div class="modal-box" role="dialog" aria-labelledby="drinkTitle">
+      <button class="icon-btn modal-close" id="drinkClose" aria-label="Fermer">✕</button>
+      <div class="modal-emoji">🥤</div>
+      <h3 id="drinkTitle">Vous n'avez pas commandé de boissons !</h3>
+      <p>Une boisson bien fraîche avec votre repas ? Ajoutez-la en un clic.</p>
+      <div class="drink-grid" id="drinkGrid"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost-dark" id="drinkSeeAll">Voir toutes les boissons</button>
+        <button class="btn btn-skip" id="drinkSkip">Non merci, passer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RESTAURANT FERMÉ ===== -->
+  <div class="modal" id="closedModal" hidden>
+    <div class="modal-box" role="dialog">
+      <button class="icon-btn modal-close" id="closedClose" aria-label="Fermer">✕</button>
+      <div id="closedBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="menu.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
